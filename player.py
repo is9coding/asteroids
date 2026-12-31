@@ -24,13 +24,15 @@ class Player(CircleShape):
         return [a, b, c]
 
     def draw(self, screen):
+        forward = pygame.Vector2(0, 1).rotate(self.rotation)
+        right = pygame.Vector2(0, 1).rotate(self.rotation + 90)
+        radius = self.radius
+
         if self.thrusting:
-            forward = pygame.Vector2(0, 1).rotate(self.rotation)
-            right = pygame.Vector2(0, 1).rotate(self.rotation + 90)
-            rear = self.position - forward * self.radius * 0.8
-            flame_length = self.radius * (1.2 + 0.35 * math.sin(self.thrust_phase))
+            rear = self.position - forward * radius * 0.8
+            flame_length = radius * (1.2 + 0.35 * math.sin(self.thrust_phase))
             flame_tip = rear - forward * flame_length
-            side = right * self.radius * 0.4
+            side = right * radius * 0.4
             pygame.draw.polygon(
                 screen,
                 "orangered",
@@ -42,7 +44,51 @@ class Player(CircleShape):
                 "yellow",
                 (rear - side * 0.5, rear + side * 0.5, inner_tip),
             )
-        pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+
+        ship_points = [
+            self.position + forward * radius,
+            self.position + forward * radius * 0.18 + right * radius * 0.38,
+            self.position - forward * radius * 0.12 + right * radius * 1.05,
+            self.position - forward * radius * 0.42 + right * radius * 0.72,
+            self.position - forward * radius * 0.68 + right * radius * 0.36,
+            self.position - forward * radius * 0.68 - right * radius * 0.36,
+            self.position - forward * radius * 0.42 - right * radius * 0.72,
+            self.position - forward * radius * 0.12 - right * radius * 1.05,
+            self.position + forward * radius * 0.18 - right * radius * 0.38,
+        ]
+        pygame.draw.polygon(screen, (14, 29, 43), ship_points)
+        pygame.draw.polygon(screen, (105, 225, 255), ship_points, LINE_WIDTH)
+
+        for start_index, end_index in ((1, 2), (7, 6)):
+            pygame.draw.line(
+                screen,
+                (55, 133, 159),
+                ship_points[start_index],
+                ship_points[end_index],
+                1,
+            )
+
+        nozzle_center = self.position - forward * radius * 0.62
+        nozzle_half_width = right * radius * 0.2
+        nozzle_depth = forward * radius * 0.16
+        nozzle_points = (
+            nozzle_center - nozzle_half_width,
+            nozzle_center + nozzle_half_width,
+            nozzle_center - nozzle_depth + nozzle_half_width * 0.7,
+            nozzle_center - nozzle_depth - nozzle_half_width * 0.7,
+        )
+        pygame.draw.polygon(screen, (81, 119, 139), nozzle_points)
+        pygame.draw.polygon(screen, (120, 190, 207), nozzle_points, 1)
+
+        cockpit_center = self.position + forward * radius * 0.28
+        cockpit_points = (
+            cockpit_center + forward * radius * 0.25,
+            cockpit_center + right * radius * 0.16,
+            cockpit_center - forward * radius * 0.2,
+            cockpit_center - right * radius * 0.16,
+        )
+        pygame.draw.polygon(screen, (72, 198, 230), cockpit_points)
+        pygame.draw.polygon(screen, (193, 246, 255), cockpit_points, 1)
 
     def rotate(self, dt):
         self.rotation += PLAYER_TURN_SPEED * dt

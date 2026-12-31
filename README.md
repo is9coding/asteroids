@@ -17,6 +17,7 @@ You can launch the main.py through uv project manager (remember to initialize a 
 - **1.2 - Scoring:** Small, medium, and large asteroids award 4, 2, and 1 points. The score is shown during play and on the game-over screen.
 - **1.3 - Visual effects:** Asteroid hits create particle bursts and impact flashes; large hits briefly shake the screen. Holding W shows a flickering thrust flame, and the game-over screen fades in.
 - **1.4 - Leaderboard:** Enter your name after game over to save your score to a local top-five leaderboard. Press R to start another game or Esc to quit.
+- **1.5 - Ship and asteroid visuals:** The ship now has a detailed hull, wings, nozzle, and cockpit highlights. Asteroids have irregular outlines, shaded facets, craters, varied colors, and slow rotation.
 
 ## NEXT UPDATE FEATURES
 
