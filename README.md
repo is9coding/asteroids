@@ -8,6 +8,8 @@ You can launch the main.py through uv project manager (remember to initialize a 
 
 - Player movement through w-a-s-d
 - Shoot using space-bar
+- Small, medium, and large asteroids award 4, 2, and 1 points
+- The live score is shown while playing and the final score is shown after game over
 - Press Esc to quit
 - When game over, press R to restart or Esc to quit
 - 3 different kinds of asteroid enemies (Small-Medium-Large). Shooting any enemy creates two smaller and faster enemy. Shooting the smallest destroys it.
