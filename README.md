@@ -8,6 +8,8 @@ You can launch the main.py through uv project manager (remember to initialize a 
 
 - Player movement through w-a-s-d
 - Shoot using space-bar
+- Press Esc to quit
+- When game over, press R to restart or Esc to quit
 - 3 different kinds of asteroid enemies (Small-Medium-Large). Shooting any enemy creates two smaller and faster enemy. Shooting the smallest destroys it.
 - Shots are fired at 0.3s per shot.
 
