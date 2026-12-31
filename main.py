@@ -1,10 +1,14 @@
+import random
+
 import pygame
+
 from constants import *
 from logger import log_state, log_event
 from player import Player
 from asteroid import Asteroid
 from asteroidfield import AsteroidField
 from shot import Shot
+from visual_effects import spawn_asteroid_hit_effects
 
 
 def get_asteroid_score(radius):
@@ -37,9 +41,10 @@ def draw_score(screen, score):
     screen.blit(text, (20, 20))
 
 
-def draw_game_over(screen, score):
+def draw_game_over(screen, score, elapsed):
+    fade = min(1.0, elapsed / 0.8)
     overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-    overlay.fill((0, 0, 0, 180))
+    overlay.fill((0, 0, 0, round(180 * fade)))
     screen.blit(overlay, (0, 0))
 
     font = pygame.font.Font(None, 64)
@@ -47,6 +52,9 @@ def draw_game_over(screen, score):
     title = font.render("GAME OVER", True, "white")
     final_score = small_font.render(f"Final Score: {score}", True, "white")
     prompt = small_font.render("Press R to restart or ESC to quit", True, "white")
+    title.set_alpha(round(255 * fade))
+    final_score.set_alpha(round(255 * fade))
+    prompt.set_alpha(round(255 * fade))
     title_rect = title.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 - 40))
     score_rect = final_score.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 20))
     prompt_rect = prompt.get_rect(center=(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2 + 60))
@@ -64,10 +72,15 @@ def main():
     screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
     pygame.display.set_caption("Asteroids")
 
+    world_surface = pygame.Surface(screen.get_size())
     clock = pygame.time.Clock()
     dt: float = 0.0
     updatable, drawable, asteroids, shots, player, asteroidfield, score = reset_game()
+    effects = pygame.sprite.Group()
     game_over = False
+    game_over_elapsed = 0.0
+    shake_timer = 0.0
+    shake_strength = 0
 
     while True:
         log_state()
@@ -79,7 +92,10 @@ def main():
                     return
                 if game_over and event.key == pygame.K_r:
                     updatable, drawable, asteroids, shots, player, asteroidfield, score = reset_game()
+                    effects.empty()
                     game_over = False
+                    game_over_elapsed = 0.0
+                    shake_timer = 0.0
                     dt = 0.0
 
         if not game_over:
@@ -87,22 +103,51 @@ def main():
             for item in asteroids:
                 if item.collides_with(player):
                     log_event("player_hit")
+                    spawn_asteroid_hit_effects(player.position, player.radius, effects)
+                    player.thrusting = False
                     game_over = True
+                    game_over_elapsed = 0.0
+                    shake_timer = 0.3
+                    shake_strength = 10
                     break
             for asteroid in asteroids:
                 for shot in shots:
                     if shot.collides_with(asteroid):
                         log_event("asteroid_shot")
+                        spawn_asteroid_hit_effects(
+                            asteroid.position, asteroid.radius, effects
+                        )
+                        if asteroid.radius >= ASTEROID_MAX_RADIUS:
+                            shake_timer = max(shake_timer, 0.18)
+                            shake_strength = max(shake_strength, 5)
                         shot.kill()
                         asteroid.split()
                         score += get_asteroid_score(asteroid.radius)
 
-        screen.fill("black")
+        effects.update(dt)
+        if game_over:
+            game_over_elapsed += dt
+        shake_timer = max(0.0, shake_timer - dt)
+
+        world_surface.fill("black")
         for item in drawable:
-            item.draw(screen)
+            item.draw(world_surface)
+        for effect in effects:
+            effect.draw(world_surface)
+
+        screen.fill("black")
+        if shake_timer > 0:
+            strength = round(shake_strength * min(1.0, shake_timer / 0.3))
+            shake_offset = (
+                random.randint(-strength, strength),
+                random.randint(-strength, strength),
+            )
+        else:
+            shake_offset = (0, 0)
+        screen.blit(world_surface, shake_offset)
         draw_score(screen, score)
         if game_over:
-            draw_game_over(screen, score)
+            draw_game_over(screen, score, game_over_elapsed)
         pygame.display.flip()
         dt = clock.tick(60) / 1000
 

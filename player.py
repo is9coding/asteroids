@@ -1,4 +1,7 @@
+import math
+
 import pygame
+
 from circleshape import CircleShape
 from constants import *
 from shot import Shot
@@ -9,6 +12,8 @@ class Player(CircleShape):
         super().__init__(x, y, PLAYER_RADIUS)
         self.rotation = 0
         self.shoot_timer = 0
+        self.thrusting = False
+        self.thrust_phase = 0.0
 
     def triangle(self) -> list[pygame.Vector2]:
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -19,6 +24,24 @@ class Player(CircleShape):
         return [a, b, c]
 
     def draw(self, screen):
+        if self.thrusting:
+            forward = pygame.Vector2(0, 1).rotate(self.rotation)
+            right = pygame.Vector2(0, 1).rotate(self.rotation + 90)
+            rear = self.position - forward * self.radius * 0.8
+            flame_length = self.radius * (1.2 + 0.35 * math.sin(self.thrust_phase))
+            flame_tip = rear - forward * flame_length
+            side = right * self.radius * 0.4
+            pygame.draw.polygon(
+                screen,
+                "orangered",
+                (rear - side, rear + side, flame_tip),
+            )
+            inner_tip = rear - forward * flame_length * 0.65
+            pygame.draw.polygon(
+                screen,
+                "yellow",
+                (rear - side * 0.5, rear + side * 0.5, inner_tip),
+            )
         pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
 
     def rotate(self, dt):
@@ -26,6 +49,9 @@ class Player(CircleShape):
 
     def update(self, dt):
         keys = pygame.key.get_pressed()
+        self.thrusting = keys[pygame.K_w]
+        if self.thrusting:
+            self.thrust_phase += dt * 30
 
         if keys[pygame.K_a]:
             self.rotate(-dt)
